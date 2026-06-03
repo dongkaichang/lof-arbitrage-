@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: lof-arbitrage
+    env: python
+    buildCommand: ""
+    startCommand: python run.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.12

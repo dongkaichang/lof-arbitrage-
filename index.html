@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>A股LOF v7.0 · Python</title>
+<style>
+:root{--pri:#1e40af;--prid:#1e3a8a;--prl:#dbeafe;--bg:#f8fafc;--card:#fff;--hover:#f1f5f9;--bd:#e2e8f0;--tx:#1e293b;--dm:#64748b;--br:#0f172a;--rd:#ef4444;--gn:#10b981;--yl:#f59e0b;--pu:#8b5cf6;--r:6px;--r2:4px}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:18px;overflow-y:scroll}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;line-height:1.5;overflow-x:hidden}
+.wrap{max-width:100%;margin:0 auto;padding:8px 12px 16px}
+.tb{background:var(--card);border-radius:var(--r);border:1px solid var(--bd);padding:8px 14px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.tb h1{font-size:1.1rem;font-weight:700;color:var(--br);white-space:nowrap}.tb h1 b{color:var(--pri)}
+.tb .sub{font-size:.68rem;color:var(--dm);margin-top:1px}
+.tb-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:280px}
+.btn{background:var(--pri);color:#fff;border:none;border-radius:var(--r2);padding:5px 12px;font-size:.72rem;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--prid)}.btn:disabled{opacity:.5}
+.stbar{display:flex;align-items:center;gap:4px;font-size:.7rem;color:var(--dm)}
+.stbar .dot{width:8px;height:8px;border-radius:50%;background:var(--gn);flex-shrink:0}
+.sel{background:#fff;color:var(--tx);border:1px solid var(--bd);padding:3px 8px;border-radius:var(--r2);font-size:.68rem}
+.cbx{display:flex;align-items:center;gap:3px;font-size:.7rem;color:var(--dm);cursor:pointer}.cbx input{accent-color:var(--pri)}
+.filts{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.fbtn{padding:3px 9px;border-radius:var(--r2);font-size:.68rem;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--dm);user-select:none;transition:.12s;min-width:56px;text-align:center;white-space:nowrap}
+.fbtn.on{border-color:var(--pri);background:var(--prl);color:var(--pri);font-weight:600}
+.fbtn:hover{border-color:var(--pri)}
+.tabs{display:flex;gap:3px;margin-bottom:6px;flex-wrap:wrap}
+.tab{padding:4px 10px;border-radius:var(--r2);background:var(--card);color:var(--dm);font-size:.7rem;cursor:pointer;white-space:nowrap;border:1px solid var(--bd);transition:.12s}
+.tab:hover{border-color:var(--pri);color:var(--pri)}
+.tab.on{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:600}
+.sr{display:flex;gap:5px;margin-bottom:6px;flex-wrap:wrap;align-items:center}
+.sr input{flex:1;min-width:100px;padding:6px 10px;border:1px solid var(--bd);border-radius:var(--r2);background:#fff;color:var(--tx);font-size:.76rem;outline:none}
+.sr input:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--prl)}
+.tw{background:var(--card);border-radius:var(--r);border:1px solid var(--bd);overflow:hidden;min-height:70vh}
+.tsc{overflow-y:scroll;overflow-x:auto;max-height:calc(100vh-170px);-webkit-overflow-scrolling:touch;scrollbar-gutter:stable}
+table{width:100%;border-collapse:collapse;font-size:.85rem;table-layout:fixed}
+thead{position:sticky;top:0;z-index:5}
+th{padding:8px 7px;text-align:left;font-weight:600;background:#f1f5f9;color:var(--dm);font-size:.72rem;border-bottom:2px solid var(--bd);white-space:nowrap;cursor:pointer;user-select:none}
+th:hover{color:var(--pri)}th .arr{font-size:.6rem;margin-left:2px;opacity:.4}
+th.sel{color:var(--pri)}th.sel .arr{opacity:1}
+td{padding:6px 7px;border-bottom:1px solid #d0d5dd;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+tr:hover td{background:linear-gradient(90deg,#dbeafe,#e8f0ff)}
+tr:nth-child(odd){background:#fdfdfd}tr:nth-child(even){background:var(--card)}
+.mono{font-family:'SF Mono',Consolas,monospace;font-variant-numeric:tabular-nums}
+.cs{color:var(--pri);font-weight:600}.nm{color:var(--br);max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.tg{font-size:.65rem;padding:2px 5px;border-radius:var(--r2);background:var(--prl);color:var(--pri)}
+.sz{font-size:.6rem;padding:1px 3px;border-radius:var(--r2);background:#fef3c7;color:var(--yl);margin-left:2px}
+.pub{color:var(--rd);background:#fef2f2;padding:2px 6px;border-radius:var(--r2);font-weight:700;font-size:.72rem}
+.pdn{color:var(--gn);background:#ecfdf5;padding:2px 6px;border-radius:var(--r2);font-weight:700;font-size:.72rem}
+.p0{color:var(--dm);background:var(--hover);padding:2px 6px;border-radius:var(--r2);font-size:.72rem}
+.cup{color:var(--rd)}.cdn{color:var(--gn)}.c0{color:var(--dm)}
+.sg{font-size:.65rem;padding:2px 5px;border-radius:var(--r2)}.sgo{background:#ecfdf5;color:var(--gn)}.sgl{background:#fef3c7;color:var(--yl)}.sgc{background:#fef2f2;color:var(--rd)}
+.ft{text-align:center;padding:10px;font-size:.68rem;color:var(--dm)}.emp{text-align:center;padding:40px 16px;color:var(--dm);font-size:.9rem;min-height:60vh;display:flex;align-items:center;justify-content:center}
+.ovl{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;z-index:100}.ovl.on{display:flex}
+.mdl{background:var(--card);border-radius:8px;padding:18px 20px;max-width:860px;width:96vw;max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.12)}
+.mdl .cls{float:right;background:none;border:none;color:var(--dm);font-size:1.1rem;cursor:pointer;line-height:1}.mdl .cls:hover{color:var(--tx)}
+.mdl h3{color:var(--br);font-size:1rem;margin-bottom:8px;border-bottom:1px solid var(--bd);padding-bottom:6px}
+.mdl h4{color:var(--dm);font-size:.82rem;margin-bottom:5px;margin-top:12px}
+.mdl .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mdl table{width:100%;font-size:.75rem;border-collapse:collapse;margin-bottom:6px}
+.mdl th{background:#f1f5f9;font-size:.68rem;padding:5px 7px;color:var(--dm);text-align:left;border-bottom:2px solid var(--bd)}
+.mdl td{padding:4px 7px;font-size:.72rem;border-bottom:1px solid var(--hover)}.mdl tr:hover{background:var(--prl)}
+.mdl .srow td:nth-child(3){color:var(--rd)}.mdl .brow td:nth-child(3){color:var(--gn)}
+.navpg{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:6px}
+.navpg button{background:var(--prl);color:var(--pri);border:1px solid var(--pri);padding:3px 10px;border-radius:var(--r2);font-size:.72rem;cursor:pointer}
+.navpg button:hover{background:var(--pri);color:#fff}.navpg button:disabled{opacity:.3;cursor:default}
+.navpg span{color:var(--dm);font-size:.72rem}
+.nb{font-size:.62rem;padding:2px 4px;border-radius:var(--r2);font-weight:600}.nbs{background:#ecfdf5;color:var(--gn)}.nbe{background:#fef3c7;color:var(--yl)}
+@media(max-width:768px){html{font-size:16px}.wrap{padding:6px 8px}.tb{padding:6px 10px}.tb h1{font-size:1rem}.btn{padding:4px 10px;font-size:.72rem}td{font-size:.7rem;padding:5px}th{font-size:.64rem}.mdl{padding:12px 14px;width:98vw}.mdl .g2{grid-template-columns:1fr}}
+@media(max-width:480px){html{font-size:14px}.wrap{padding:4px 4px}.tb{padding:5px 8px}.tb h1{font-size:.9rem}td{font-size:.62rem;padding:3px 4px}th{font-size:.58rem}.mdl{padding:8px 10px}.mh{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tb">
+    <div><h1>📊 A股<b>LOF</b> 实时折溢价 v7.0 · Python</h1>
+      <div class="sub"><span id="m"></span>点击列头排序 · 行点击看详情</div>
+    </div>
+    <div class="tb-r">
+      <span class="stbar" id="st"><span class="dot"></span><span id="stx">连接中</span></span>
+      <span style="font-size:.68rem;color:var(--dm)" id="ut"></span>
+      <button class="btn" id="br" onclick="R()">🔄 刷新</button>
+      <label class="cbx"><input type="checkbox" id="au" checked onchange="TA()">自动</label>
+      <select class="sel" id="iv" onchange="TA()"><option value="30000">30s</option><option value="60000" selected>1m</option><option value="120000">2m</option></select>
+    </div>
+  </div>
+  <div class="tabs" id="tb2"></div>
+  <div class="sr">
+    <input type="text" id="ss" placeholder="搜索代码/名称..." oninput="E()">
+    <div class="filts">
+      <label class="fbtn" id="fprem" onclick="VF('prem')">溢价 ☐</label>
+      <label class="fbtn" id="fdisc" onclick="VF('disc')">折价 ☐</label>
+      <label class="fbtn" id="fopen" onclick="VF('open')">仅开放</label>
+      <span style="font-size:.7rem;color:var(--dm)">成交额≥</span>
+      <input type="number" id="fvol" value="0" min="0" step="0.1" placeholder="0" onchange="E()" style="width:65px;padding:4px 6px;border:1px solid var(--bd);border-radius:var(--r2);font-size:.68rem;background:#fff;text-align:center">千万</span>
+    </div>
+  </div>
+  <div class="tw"><div class="tsc"><table><thead id="thd"></thead><tbody id="tb"></tbody></table></div></div>
+  <div class="ft">v7.0 Python | 腾讯+新浪+东财 | ⚠参考 | <span id="dbg"></span></div>
+</div>
+<div class="ovl" id="ovl" onclick="if(event.target===this)X()"><div class="mdl" id="md"></div></div>
+
+<script>
+var D=[],C='全部',F='amount',A=false,T=null,L=false,G={},GP=0,SF={prem:false,disc:false,open:false};
+
+function VF(k){SF[k]=!SF[k];var el=document.getElementById('f'+k);if(el){el.classList.toggle('on',SF[k]);if(k==='prem'){el.innerHTML=SF[k]?'<b>溢价</b> ✓':'溢价';if(SF[k]){F='premium';A=false}}else if(k==='disc'){el.innerHTML=SF[k]?'<b>折价</b> ✓':'折价';if(SF[k]){F='premium';A=true}}else if(k==='open')el.innerHTML=SF[k]?'<b>仅开放</b> ✓':'仅开放'}E()}
+
+function R(){
+  if(L)return;L=true;var b=document.getElementById('br');b.disabled=true;b.textContent='...';Q('loading');
+  fetch('/api/lof/list?_='+Date.now()).then(function(r){if(!r.ok)throw Error('HTTP'+r.status);return r.json()}).then(function(r){
+    if(r.data&&r.data.length){D=r.data;B();E();Q('live',r)}
+    else if(r.ready===false){Q('wait');setTimeout(R,2000)}
+    else{Q('wait');setTimeout(R,3000)}
+  }).catch(function(e){Q('fail',e.message);setTimeout(R,5000)})
+  .finally(function(){L=false;b.disabled=false;b.textContent='🔄 刷新'});
+}
+
+function Q(s,msg){
+  var e=document.getElementById('st'),t=document.getElementById('stx'),u=document.getElementById('ut'),m=document.getElementById('m'),db=document.getElementById('dbg');
+  if(s==='live'){t.textContent='已连接('+(arguments[1]?arguments[1].total_funds:'?')+')';t.style.color='var(--gn)';var r=arguments[1];u.textContent=' '+r.update_time.split(' ').pop();if(r&&r.nav_mode)m.innerHTML=r.nav_mode.is_market?'<span style="color:var(--pri);font-size:.6rem">盘中</span> ':r.nav_mode.is_settled?'<span style="color:var(--gn);font-size:.6rem">结算</span> ':'<span style="color:var(--yl);font-size:.6rem">盘后</span> ';db.textContent='OK '+D.length+'条'}
+  else if(s==='loading'){t.textContent='加载中...';t.style.color='var(--pri)';db.textContent='v7.0'}
+  else if(s==='wait'){t.textContent='等待数据';t.style.color='var(--dm)';db.textContent='wait';if(!T)T=setInterval(R,5000)}
+  else{t.textContent='错误:'+(msg||'?');t.style.color='var(--rd)';e.querySelector('.dot').classList.add('err');db.textContent='err:'+msg}}
+
+function B(){
+  var m={};D.forEach(function(d){var c=d.category||'其他';m[c]=(m[c]||0)+1});
+  var o=['全部','LOF指数基金','LOF跨境基金','LOF混合基金','LOF债券基金','LOF股票基金','LOF封闭基金','LOF-FOF基金','LOF其他基金'];
+  document.getElementById('tb2').innerHTML=o.filter(function(t){return t==='全部'||m[t]}).map(function(t){
+    return '<div class="tab'+(t===C?' on':'')+'" onclick="C=\''+t+'\';E();H();B()">'+t+'('+(t==='全部'?D.length:m[t]||0)+')</div>';
+  }).join('');H()}
+
+function H(){
+  var isClosed=C==='LOF封闭基金';
+  var hd=document.getElementById('thd');
+  if(isClosed){
+    hd.innerHTML='<tr>'+
+      '<th style="width:3%">#</th><th style="width:7%" onclick="S(\'code\')" id="hc">代码<span class="arr"></span></th><th style="width:12%">名称</th>'+
+      '<th style="width:8%">跟踪</th>'+
+      '<th style="width:7%" onclick="S(\'amount\')" id="ha" class="sel">成交额<span class="arr">▼</span></th>'+
+      '<th style="width:6%" onclick="S(\'premium\')" id="hp">溢价率<span class="arr">▼</span></th>'+
+      '<th style="width:6%" onclick="S(\'change\')" id="hg">涨跌<span class="arr">▼</span></th>'+
+      '<th style="width:7%">场内价</th><th style="width:7%">净值</th>'+
+      '<th style="width:9%">赎回开放日</th><th style="width:5%">距开放</th><th style="width:6%">赎回费率</th><th style="width:7%" onclick="S(\'annualized\')" id="hy">年化<span class="arr">▼</span></th>'+
+    '</tr>';
+  } else {
+    hd.innerHTML='<tr>'+
+      '<th style="width:3%">#</th><th style="width:7%" onclick="S(\'code\')" id="hc">代码<span class="arr"></span></th><th style="width:12%">名称</th>'+
+      '<th style="width:9%">跟踪/涨跌</th><th style="width:8%">资产规模</th><th style="width:8%">新增份额</th>'+
+      '<th style="width:7%" onclick="S(\'amount\')" id="ha" class="sel">成交额<span class="arr">▼</span></th>'+
+      '<th style="width:6%" onclick="S(\'premium\')" id="hp">溢价率<span class="arr">▼</span></th>'+
+      '<th style="width:6%" onclick="S(\'change\')" id="hg">涨跌<span class="arr">▼</span></th>'+
+      '<th style="width:7%" onclick="S(\'price\')" id="hx">场内价<span class="arr"></span></th>'+
+      '<th style="width:7%" onclick="S(\'net_value\')" id="hn">净值<span class="arr"></span></th>'+
+      '<th style="width:5%">申购</th>'+
+    '</tr>';
+  }
+}
+
+function S(f){if(f===F)A=!A;else{F=f;A=f==='amount'?false:true}E()}
+
+function E(){
+  var s=document.getElementById('ss').value.toLowerCase(),v=parseFloat(document.getElementById('fvol').value)||0;
+  var fd=D.filter(function(x){if(s&&!x.code.includes(s)&&!x.name.toLowerCase().includes(s))return false;if(C!=='全部'&&x.category!==C)return false;if(SF.prem&&x.premium_rate<0.05)return false;if(SF.disc&&x.premium_rate>-0.05)return false;if(SF.open&&!(x.sg_status_raw||'').includes('开放'))return false;if(v>0&&(x.amount_wan||0)<v)return false;return true});
+  var g=function(x,f){switch(f){case'amount':return x.amount_wan||0;case'premium':return x.premium_rate||0;case'change':return x.change_pct||0;case'price':return x.price||0;case'net_value':return x.net_value||0;case'code':return x.code||'';case'annualized':return x.annualized_return||0;default:return 0}};
+  fd.sort(function(a,b){var va=g(a,F),vb=g(b,F);return typeof va==='string'?A?vb.localeCompare(va):va.localeCompare(vb):A?va-vb:vb-va});
+  var tb=document.getElementById('tb'),isClosed=C==='LOF封闭基金';
+  if(!fd.length){tb.innerHTML='<tr><td colspan="'+(isClosed?13:12)+'" style="text-align:center;padding:40px;color:var(--dm)">暂无匹配数据</td></tr>';return}
+  var mp=Math.max.apply(null,fd.map(function(d){return Math.abs(d.premium_rate)}))||1;
+  tb.innerHTML=fd.map(function(d,i){
+    var pc=d.premium_rate>0.05?'pub':d.premium_rate<-0.05?'pdn':'p0',cc=(d.change_pct||0)>0.05?'cup':(d.change_pct||0)<-0.05?'cdn':'c0';
+    var bw=Math.min(Math.abs(d.premium_rate)/mp*30,30),idx=d.index_change||0,ic=idx>0?'var(--rd)':idx<0?'var(--gn)':'var(--dm)';
+    var tk='<span class="tg">'+(d.tracking||'-')+'</span>';
+    if(idx!==0)tk+=' <span style="font-size:.65rem;color:'+ic+'">'+(idx>=0?'+':'')+idx.toFixed(2)+'%</span>';
+    var fs=d.fund_size||'',asset='-',share=d.share_scale||'-';
+    if(fs.indexOf('|')>0){asset=fs.split('|')[0].trim()}else asset=fs||'-';
+
+    if(isClosed){
+      var od=d.open_date||'—',dto=d.days_to_open||0;
+      var dto_disp=dto>0?dto+'天':od!=='—'?'已到期':'—';
+      var fr=d.fee_rules||[],rf='—';if(dto>0&&fr.length){for(var j=fr.length-1;j>=0;j--){if(dto>=fr[j].days){rf=fr[j].fee;break;}}if(rf==='—'&&fr.length>0)rf=fr[0].fee}
+      var ar=d.annualized_return||0,ac2=ar>0?'cup':ar<-10?'cdn':'c0';
+      // 列序: #|代码|名称|跟踪|成交额|溢价|涨跌|场内价|净值|赎回开放日|距开放|赎回费率|年化
+      return '<tr onclick="K(\''+d.code+'\')" title="'+d.name+'">'+
+        '<td style="color:var(--dm);font-size:.7rem">'+(i+1)+'</td>'+
+        '<td class="cs mono">'+d.code+'</td>'+
+        '<td class="nm">'+d.name+'</td>'+
+        '<td>'+tk+'</td>'+
+        '<td class="mono" style="color:var(--dm);font-size:.75rem">'+(d.amount_wan!=null?d.amount_wan.toFixed(4):'-')+'</td>'+
+        '<td><span class="mono '+pc+'">'+(d.premium_rate>0?'+':'')+(d.premium_rate!=null?d.premium_rate.toFixed(2):'-')+'%</span></td>'+
+        '<td class="mono '+cc+'" style="font-size:.78rem">'+(d.change_pct!=null?((d.change_pct>=0?'+':'')+d.change_pct.toFixed(2)+'%'):'-')+'</td>'+
+        '<td class="mono" style="color:var(--br)">'+(d.price!=null?d.price.toFixed(3):'-')+'</td>'+
+        '<td class="mono" style="color:var(--dm);font-size:.75rem">'+(d.net_value!=null?d.net_value.toFixed(4):'-')+'</td>'+
+        '<td style="font-weight:600;color:'+(d.open_date?'var(--gn)':'var(--dm)')+'">'+od+'</td>'+
+        '<td style="color:'+(dto>0&&dto<=30?'var(--rd)':dto>0?'var(--yl)':'var(--dm)')+'">'+dto_disp+'</td>'+
+        '<td class="mono" style="color:var(--dm)">'+rf+'</td>'+
+        '<td class="mono '+ac2+'"><b>'+(ar>0?'+':'')+ar.toFixed(2)+'%</b></td>'+
+        '</tr>';
+    }
+
+    // 非封闭基金模式
+    var sg=(d.sg_limit||d.sg_status||'-'),sr=d.sg_status_raw||'',sc=sr.includes('开放')?'sgo':sr.includes('限制')?'sgl':'sgc';
+    var nl2=d.nav_type==='settled'?'<span style="font-size:.5rem;background:#ecfdf5;color:var(--gn);padding:0 2px;border-radius:2px;margin-left:2px">结</span>':'';
+    return '<tr onclick="K(\''+d.code+'\')" title="'+d.name+'"><td style="color:var(--dm);font-size:.7rem">'+(i+1)+'</td><td class="cs mono">'+d.code+(d.market==='sz'?'<span class="sz">深</span>':''+(d.is_closed?'<span class="sz" style="background:#fef2f2;color:var(--rd)">封</span>':''))+'</td><td class="nm">'+d.name+'</td><td>'+tk+'</td><td style="font-size:.7rem;color:var(--pu)">'+asset+'</td><td style="font-size:.68rem;color:var(--dm)">'+share+'</td><td class="mono" style="color:var(--dm);font-size:.75rem">'+(d.amount_wan!=null?d.amount_wan.toFixed(4):'-')+'</td><td><span class="mono '+pc+'">'+(d.premium_rate>0?'+':'')+(d.premium_rate!=null?d.premium_rate.toFixed(2):'-')+'%</span></td><td class="mono '+cc+'" style="font-size:.78rem">'+(d.change_pct!=null?((d.change_pct>=0?'+':'')+d.change_pct.toFixed(2)+'%'):'-')+'</td><td class="mono" style="color:var(--br)">'+(d.price!=null?d.price.toFixed(3):'-')+'</td><td class="mono" style="color:var(--dm);font-size:.75rem">'+(d.net_value!=null?d.net_value.toFixed(4):'-')+'</td><td><span class="sg '+sc+'">'+sg+'</span></td></tr>';
+  }).join('')}
+
+// ══ Detail ══
+function K(c){document.getElementById('ovl').classList.add('on');document.getElementById('md').innerHTML='<div class="emp">加载中...</div>';GP=0;Promise.all([fetch('/api/lof/detail?code='+c).then(function(r){return r.json()}),fetch('/api/lof/holdings?code='+c+'&top=10').then(function(r){return r.json()})]).then(function(rs){G={d:rs[0].data,h:rs[1].data||[]};if(!G.d){document.getElementById('md').innerHTML='<div class="emp">加载失败</div>';return}M()}).catch(function(e){document.getElementById('md').innerHTML='<div class="emp" style="color:var(--rd)">'+e.message+'</div>'})}
+
+function M(){
+  var d=G.d,hd=G.h;
+  // Summary
+  var pc=d.premium_rate>0?'var(--rd)':d.premium_rate<0?'var(--gn)':'var(--dm)',ps=d.premium_rate>0?'+':'';
+  var nl=d.nav_type==='settled'?'<span class="nb nbs">结算</span>':'<span class="nb nbe">估算</span>';
+  var sum='<div style="display:flex;gap:12px;flex-wrap:wrap;padding:8px 0;margin-bottom:8px;border-bottom:1px solid var(--bd);font-size:.82rem">';
+  sum+='<span>溢价<span class="mono" style="font-weight:700;color:'+pc+';margin-left:4px">'+ps+d.premium_rate.toFixed(2)+'%</span></span>';
+  sum+='<span>价<span class="mono" style="color:var(--br);margin-left:3px">'+d.price.toFixed(3)+'</span></span>';
+  sum+='<span>净值<span class="mono" style="margin-left:3px">'+d.net_value.toFixed(4)+'</span></span>';
+  sum+='<span>涨跌<span class="mono" style="color:'+(d.change_pct>0?'var(--rd)':d.change_pct<0?'var(--gn)':'var(--dm)')+';margin-left:3px">'+(d.change_pct>=0?'+':'')+d.change_pct.toFixed(2)+'%</span></span>';
+  sum+='<span>估涨<span class="mono" style="color:'+((d.est_nav_chg||0)>0?'var(--rd)':(d.est_nav_chg||0)<0?'var(--gn)':'var(--dm)')+';margin-left:3px">'+(d.est_nav_chg>=0?'+':'')+(d.est_nav_chg||0).toFixed(2)+'%</span></span>';
+  sum+='<span>实涨<span class="mono" style="color:'+((d.actual_nav_chg||0)>0?'var(--rd)':(d.actual_nav_chg||0)<0?'var(--gn)':'var(--dm)')+';margin-left:3px">'+(d.actual_nav_chg>=0?'+':'')+(d.actual_nav_chg||0).toFixed(2)+'%</span></span>';
+  var dev=(d.est_nav_chg||0)-(d.actual_nav_chg||0);
+  sum+='<span>偏差<span class="mono" style="color:'+(dev>0?'var(--yl)':dev<0?'var(--pu)':'var(--dm)')+';margin-left:3px">'+(dev>=0?'+':'')+dev.toFixed(2)+'%</span></span>';
+  var sc3=(d.sg_status_raw||'').includes('开放')?'var(--gn)':(d.sg_status_raw||'').includes('限制')?'var(--yl)':'var(--rd)';
+  sum+='<span>申购<span style="color:'+sc3+';margin-left:3px">'+d.sg_status+'</span></span>';
+  if(d.fund_size)sum+='<span>规模<span style="color:var(--pu);margin-left:3px">'+d.fund_size+'</span></span>';
+  if(d.is_closed){
+    sum+='<span>赎回开放日<span style="color:var(--gn);margin-left:3px">'+(d.open_date||'—')+'</span></span>';
+    var dto=d.days_to_open||0;
+    sum+='<span>距开放<span style="color:'+(dto>0&&dto<=30?'var(--rd)':'var(--pri)')+';margin-left:3px">'+(dto>0?dto+'天':'—')+'</span></span>';
+    sum+='<span>赎回费率<span style="color:var(--dm);margin-left:3px">'+(d.redemption_fee||'—')+'</span></span>';
+    var ar=d.annualized_return||0;
+    sum+='<span>年化<span class="mono" style="font-weight:700;color:'+(ar>0?'var(--rd)':ar<-10?'var(--gn)':'var(--dm)')+';margin-left:3px">'+(ar>0?'+':'')+ar.toFixed(2)+'%</span></span>';
+  }
+  sum+='</div>';
+
+  // Holdings with contribution
+  var hh='<h4>📋 最新持仓 · 贡献度(=占比×个股涨跌)</h4>';
+  if(hd.length){hh+='<table><thead><tr><th>#</th><th>代码</th><th>名称</th><th class="mh">价</th><th class="mh">涨跌</th><th>占比</th><th>贡献度</th></tr></thead><tbody>';hd.forEach(function(h,i){var hc=h.change_pct>0?'var(--rd)':h.change_pct<0?'var(--gn)':'var(--dm)';var mb=h.mkt==='US'?'<span style="font-size:.6rem;color:var(--rd);margin-left:2px;background:#fef2f2;padding:1px 3px;border-radius:2px">美</span>':'';var ct=h.contrib||0,ctc=ct>0?'var(--rd)':ct<0?'var(--gn)':'var(--dm)';hh+='<tr><td>'+(i+1)+'</td><td class="mono" style="color:var(--pri)">'+h.code+mb+'</td><td>'+h.name+'</td><td class="mono mh">'+(h.price||'-')+'</td><td class="mono mh" style="color:'+hc+'">'+(h.change_pct>=0?'+':'')+(h.change_pct!=null?h.change_pct.toFixed(2)+'%':'-')+'</td><td class="mono" style="color:var(--yl)">'+h.weight+'</td><td class="mono" style="font-weight:600;color:'+ctc+'">'+(ct>=0?'+':'')+ct.toFixed(4)+'%</td></tr>'});hh+='</tbody></table>'}else hh+='<p style="color:var(--dm);padding:6px">暂无</p>';
+
+  // Depth with amount + red/green
+  var dh='';if(d.depth){var sr='',br='';(d.depth.sells||[]).forEach(function(s){var sc=s.premium>0?'var(--rd)':s.premium<0?'var(--gn)':'var(--dm)';sr+='<tr class="srow"><td class="mono">'+s.price.toFixed(3)+'</td><td class="mono">'+s.vol+'</td><td class="mono" style="color:var(--dm)">'+(s.amount||0).toFixed(2)+'万</td><td class="mono" style="font-weight:600;color:'+sc+'">'+(s.premium>=0?'+':'')+s.premium.toFixed(2)+'%</td></tr>'});(d.depth.buys||[]).forEach(function(b){var bc=b.premium>0?'var(--rd)':b.premium<0?'var(--gn)':'var(--dm)';br+='<tr class="brow"><td class="mono">'+b.price.toFixed(3)+'</td><td class="mono">'+b.vol+'</td><td class="mono" style="color:var(--dm)">'+(b.amount||0).toFixed(2)+'万</td><td class="mono" style="font-weight:600;color:'+bc+'">'+(b.premium>=0?'+':'')+b.premium.toFixed(2)+'%</td></tr>'});dh='<h4>📊 五档盘口 · 净值'+d.net_value.toFixed(4)+'</h4><div class="g2"><div><table><thead><tr><th>卖盘价</th><th>量</th><th>金额(万)</th><th>溢价</th></tr></thead><tbody>'+(sr||'<tr><td colspan=4>-</td></tr>')+'</tbody></table></div><div><table><thead><tr><th>买盘价</th><th>量</th><th>金额(万)</th><th>溢价</th></tr></thead><tbody>'+(br||'<tr><td colspan=4>-</td></tr>')+'</tbody></table></div></div>'}
+
+  // 60-day enhanced table
+  var hist=d.nav_history||[],nt='<h4>📈 近60日数据 · 净值涨跌 · 新增份额 (每页7天)</h4>';
+  if(hist.length>1){
+    var rv=hist.slice(),tp=Math.ceil(rv.length/7),st=GP*7,pg=rv.slice(st,st+7);
+    nt+='<table><thead><tr><th>日期</th><th>净值</th><th>涨跌</th><th>估涨跌</th><th>实涨跌</th><th>偏差</th><th>新增份额(万份)</th><th>申赎</th></tr></thead><tbody>';
+    pg.forEach(function(r,i){
+      var ns=r.change_pct>0?'var(--rd)':r.change_pct<0?'var(--gn)':'var(--dm)';
+      var sc2=(r.sg_status||'').includes('开放')?'var(--gn)':(r.sg_status||'').includes('限制')?'var(--yl)':'var(--rd)';
+      // 估涨跌: use est_net vs last_net diff (same for all days - only current day has real estimate)
+      // For historical days, use the actual change as both
+      var ep=0,ac=0;
+      var prevIdx=st+i+1;
+      if(prevIdx<rv.length){
+        var pr=rv[prevIdx];
+        // 估涨跌: estimated using today's est_nav_chg value scaled (rough approximation)
+        ep=d.est_nav_chg||0;
+        // 实涨跌: actual day-to-day NAV change
+        ac=pr.nav>0?((r.nav-pr.nav)/pr.nav*100):0;
+      }
+      var ec=ep>0?'var(--rd)':ep<0?'var(--gn)':'var(--dm)';
+      var adc=ac>0?'var(--rd)':ac<0?'var(--gn)':'var(--dm)';
+      var dv=ep-ac,dc=dv>0?'var(--yl)':dv<0?'var(--pu)':'var(--dm)';
+      // 新增份额: use share_scale from fund size data (display as a note)
+      var shDisplay=d.share_scale||'—';
+      nt+='<tr><td class="mono">'+r.date+'</td><td class="mono" style="color:var(--br)">'+r.nav.toFixed(4)+'</td><td class="mono" style="color:'+ns+'">'+(r.change_pct>=0?'+':'')+r.change_pct.toFixed(2)+'%</td><td class="mono" style="color:'+ec+'">'+(ep>=0?'+':'')+ep.toFixed(2)+'%</td><td class="mono" style="color:'+adc+'">'+(ac>=0?'+':'')+ac.toFixed(2)+'%</td><td class="mono" style="color:'+dc+'">'+(dv>=0?'+':'')+dv.toFixed(2)+'%</td><td class="mono" style="color:var(--dm)">'+shDisplay+'</td><td style="color:'+sc2+'">'+r.sg_status+'</td></tr>'});nt+='</tbody></table>';
+    nt+='<div class="navpg"><button onclick="GP=Math.max(0,GP-1);M()" '+(GP===0?'disabled':'')+'>◀ 上一周</button><span>'+(GP+1)+'/'+tp+'页 ('+rv.length+'天)</span><button onclick="GP=Math.min('+(tp-1)+',GP+1);M()" '+(GP>=tp-1?'disabled':'')+'>下一周 ▶</button></div>'}
+  else nt+='<p style="color:var(--dm);padding:6px">暂无历史数据</p>';
+
+  document.getElementById('md').innerHTML='<button class="cls" onclick="X()">✕</button><h3>'+d.name+' <span style="color:var(--pri);font-size:.88rem">'+d.code+'</span> '+nl+'</h3>'+sum+hh+dh+nt}
+
+function X(){document.getElementById('ovl').classList.remove('on');G={}}
+function TA(){clearInterval(T);if(document.getElementById('au').checked)T=setInterval(R,parseInt(document.getElementById('iv').value)||60000)}
+R();T=setInterval(R,60000);
+</script>
+</body>
+</html>
